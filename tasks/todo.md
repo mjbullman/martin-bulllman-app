@@ -1,3 +1,33 @@
+# Fix all open Dependabot alerts (2026-12-05)
+
+Dependabot scans `main`; 110 open alerts across `frontend/package-lock.json` and
+`backend/martinbullman/requirements.txt`. The uncommitted local lockfile (nuxt 4.7.1) already
+clears most npm ones; `npm audit` leaves happy-dom, tar and glob.
+
+## Todo
+
+- [x] Backend: bump Django 6.0.8, djangorestframework 3.18.2, urllib3 2.8.0, anyio 4.14.2,
+      sqlparse 0.6.0, certifi 2026.10.18, pylint 4.0.9 (+ astroid if required)
+- [x] Backend: Django tests pass, Pylint 10/10
+- [x] Frontend: happy-dom ^21.0.4 (direct, dev)
+- [x] Frontend: override tar ^8.1.3 (via @mapbox/node-pre-gyp, no upstream fix; Node 24 in CI)
+- [x] Frontend: override glob ^14.0.7 (via js-beautify CLI, dev only, no upstream fix)
+- [x] Frontend: `npm audit` clean; lint, tests, production build pass
+- [x] Smoke-test: run built app + backend locally, check pages and API respond
+
+## Review
+
+- Backend: 7 pins bumped in `requirements.txt`; `pip check` clean, 10 tests pass, Pylint 10.00/10.
+- Frontend: happy-dom ^21.0.4; npm `overrides` for `tar` ^8.1.3 and `glob` ^14.0.7 (upstream
+  `@mapbox/node-pre-gyp` and `js-beautify` still pin vulnerable majors; drop the overrides once
+  they release fixes). Lockfile checked against every open alert range: 0 vulnerable. `npm audit`
+  0. Lint, 61 tests and `nuxt build` pass.
+- Smoke test: built SSR app serves `/`, `/about`, `/projects`, `/contact` (200); weather API 200.
+- Not caused by this change: Spotify API returns 401 (token refresh rejected) locally and in
+  production. Uncommitted `weather/views.py` change `throttle_classes = ClassVar [...]` raises
+  TypeError → weather 500 and 2 failing tests.
+
+
 # Disable the Assistant greeting endpoint (OpenAI token drain)
 
 ## Problem
